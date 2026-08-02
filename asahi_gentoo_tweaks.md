@@ -4,12 +4,12 @@ Gentoo-specific tweaks (Portage user patches, ebuild versions)
 
 ## Silent U-Boot console
 
+suppress U-Boot console output and the boot logo during boot.
+
 **Package:** `sys-boot/u-boot-2026.04_p1`
-**Goal:** suppress U-Boot console output and the boot logo during boot.
 
 Portage user patch at `/etc/portage/patches/sys-boot/u-boot/0001-silent-console.patch`,
-picked up automatically by `epatch_user` on every `emerge sys-boot/u-boot` —
-no `package.env` entry needed.
+
 
 ```diff
 --- a/configs/apple_m1_defconfig
@@ -39,19 +39,12 @@ no `package.env` entry needed.
 +silent=1
 ```
 
-`CONFIG_SILENT_CONSOLE` enables the feature at build time; `silent=1` in the
-board environment actually turns it on at boot. Both are needed — the config
-option alone leaves output on. `CONFIG_VIDEO_LOGO` disabled separately stops
-U-Boot from drawing the boot logo on the framebuffer, independent of the
-console output.
+| File | Setting | Description |
+|------|---------|-------------|
+| apple_m1_defconfig | `CONFIG_SILENT_CONSOLE` | enables the feature at build time |
+| mac.env | `silent=1` | in the board environment actually turns SILENT_CONSOLE on at boot. Both are needed | 
+| apple_m1_defconfig |  `CONFIG_VIDEO_LOGO` |  stops U-Boot from drawing the boot logo on the framebuffer |
 
-**Scope:** U-Boot only. Does not touch m1n1 or GRUB output. Survives
-`emerge` as long as the patch file stays in `/etc/portage/patches/`.
-
-**Rollback:** delete the patch file (or set `silent=0` in `mac.env` for a
-quick toggle without a rebuild), then re-emerge `sys-boot/u-boot`.
-
-**Status:** confirmed working (02.08.2026).
 
 ## CPU_FLAGS_ARM and CFLAGS for Apple M2
 
@@ -64,12 +57,9 @@ CXXFLAGS="${COMMON_FLAGS}"
 CPU_FLAGS_ARM="aes asimd asimddp asimdhp crc32 i8mm neon neon-fp16 sha1 sha2"
 ```
 
-**Status:** confirmed working (30.07.2026).
-
 ## Rescue partition with GRUB boot menu
 
-**Goal:** boot Gentoo Asahi installer/rescue ISOs directly from the GRUB
-menu, no USB stick needed, multiple images available in parallel.
+boot Gentoo Asahi installer/rescue ISOs directly from the GRUB menu, no USB stick needed, multiple images available in parallel.
 
 **Partition:** `/dev/nvme0n1p5`, 2G, ext4, LABEL=`rescue`,
 UUID=`bbf23214-8275-437d-8517-44a4b6a1b2cb`. Sits between the EFI partition
@@ -80,8 +70,6 @@ UUID=`bbf23214-8275-437d-8517-44a4b6a1b2cb`. Sits between the EFI partition
 ```
 UUID=bbf23214-8275-437d-8517-44a4b6a1b2cb	/rescue			ext4	noatime						1 2
 ```
-
-Mounted automatically to `/rescue` on every boot.
 
 **Directory layout:** ISOs live in `/rescue/iso/*.iso`. Currently there:
 `gentoo-arm64-asahi.iso` (label `Gentoo-Asahi-arm64-20260613`). `/rescue` and
@@ -94,13 +82,7 @@ automatically by `grub-mkconfig` — no entry in `40_custom` needed,
 `grub-mkconfig` simply runs every executable script under `/etc/grub.d/` in
 order.
 
-The script mounts `/rescue` temporarily (if not already mounted), iterates
-over `/rescue/iso/*.iso`, reads each ISO's CDLABEL via
-`blkid -o value -s LABEL`, and generates its own `menuentry` via loopback
-boot (`loopback`, `iso-scan/filename=`, kernel/initrd from
-`(loop)/boot/asahi` and `asahi.igz`). That keeps older images bootable in
-parallel without maintaining labels by hand — each ISO carries its own
-label.
+The script adds every iso image under /rescue/iso to grub boot menu
 
 ```sh
 #!/bin/sh
@@ -147,21 +129,10 @@ exit 0
 
 **Adding a new image:**
 
-1. Copy the ISO to `/rescue/iso/` (needs `sudo`, target directory is
-   root:root 755).
-2. `sudo grub-mkconfig -o /boot/grub/grub.cfg` — automatically creates a
-   new menu entry "Rescue: <filename without .iso>".
-
-**Where to get images:** Gentoo Asahi installer ISOs from
+Gentoo Asahi installer ISOs from
 <https://chadmed.au/pub/gentoo/> (`install_` prefix stripped from the
 filename, otherwise unmodified).
 
-**Scope:** GRUB boot menu and rescue partition only. Doesn't touch the
-running system, no effect on `/boot` (EFI partition) or the LUKS/LVM
-chain — purely an extra option in the boot menu.
-
-**Rollback:** remove `/etc/grub.d/99_rescue` and re-run `grub-mkconfig`,
-leaving just the regular boot menu. The ISOs and the partition itself can
-stay in place independently, or be removed from `/etc/fstab`.
-
-**Status:** confirmed working (02.08.2026).
+1. Copy the ISO to `/rescue/iso/` (needs `sudo`, target directory is
+   root:root 755).
+2. `sudo grub-mkconfig -o /boot/grub/grub.cfg`
