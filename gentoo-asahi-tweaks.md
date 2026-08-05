@@ -6,7 +6,7 @@ Gentoo-specific tweaks (Portage user patches, ebuild versions)
 
 suppress U-Boot console output and the boot logo during boot.
 
-**Package:** `sys-boot/u-boot-2026.04_p1`
+**Package:** `sys-boot/u-boot`
 
 Portage user patch at `/etc/portage/patches/sys-boot/u-boot/0001-silent-console.patch`,
 
@@ -44,6 +44,8 @@ Portage user patch at `/etc/portage/patches/sys-boot/u-boot/0001-silent-console.
 | apple_m1_defconfig | `CONFIG_SILENT_CONSOLE` | enables the feature at build time |
 | mac.env | `silent=1` | in the board environment actually turns SILENT_CONSOLE on at boot. Both are needed | 
 | apple_m1_defconfig |  `CONFIG_VIDEO_LOGO` |  stops U-Boot from drawing the boot logo on the framebuffer |
+
+after the patch is in place `emerge -1 sys-boot/u-boot`
 
 
 ## CPU_FLAGS_ARM and CFLAGS for Apple M2
