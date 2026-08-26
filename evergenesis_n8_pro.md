@@ -1,4 +1,4 @@
-# EverDrive N8 v1.25 — SD-card data-loss defuse
+# Evergenesis N8 Pro (EverDrive N8 v1.25 — SD-card data-loss defuse)
 
 ## What this is about
 
