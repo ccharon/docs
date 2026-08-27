@@ -78,12 +78,6 @@ Exit codes: `0` ok · `1` file missing or not a match.
 file to that same place (`EDFC/OS.BIN`) and leave the rest of the `EDFC` folder
 (`MAPS/`, `MAPROUT.BIN`, `SAVE/`) unchanged.
 
-## Note
-
-The offsets and byte values above are facts about the firmware's behaviour, not
-Krikzz code. Newer official releases no longer contain this routine.
-
-
 ## The patch program itself. 
 
 ```python
