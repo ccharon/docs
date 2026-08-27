@@ -1,4 +1,4 @@
-# Evergenesis N8 Pro (EverDrive N8 v1.25 — SD-card data-loss defuse)
+# Evergenesis N8 Pro (EverDrive N8 v1.25 - SD-card data-loss defuse)
 
 ## What this is about
 
@@ -60,8 +60,7 @@ Download [nesos-v1.25.zip](https://krikzz.com/pub/support/everdrive-n8/original-
 patch.py OS.BIN
 ```
 
-Patches in place, no options, no backup — make a copy first. The script checks
-the SHA-256 before touching anything and aborts on any mismatch.
+Patches file  in place. The script checks the SHA-256 before touching anything and aborts on any mismatch.
 
 Exit codes: `0` ok · `1` file missing or not a match.
 
